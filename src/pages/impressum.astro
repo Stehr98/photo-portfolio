@@ -1,0 +1,119 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Impressum — bstehr.com">
+  <main class="legal">
+    <h1>Impressum</h1>
+
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>
+      Benjamin Stehr<br />
+      Wittelsbacherstraße 22<br />
+      82110 Germering<br />
+      Deutschland
+    </p>
+
+    <h2>Kontakt</h2>
+    <p>
+      Website: bstehr.com<br />
+      <button type="button" class="reveal-btn" data-reveal-contact>
+        Kontaktdaten einblenden
+      </button>
+    </p>
+    <p id="contact-details" class="contact-details" hidden></p>
+
+    <h2>Datenschutz</h2>
+    <p>
+      Informationen zur Verarbeitung personenbezogener Daten findest du in der <a href="/datenschutz">Datenschutzerklärung</a>.
+    </p>
+
+    <h2>Urheberrecht</h2>
+    <p>
+      Alle Fotografien und Inhalte auf dieser Website stammen, soweit nicht anders
+      angegeben, von Benjamin Stehr und sind urheberrechtlich geschützt. Jede
+      Nutzung, insbesondere Vervielfältigung, Bearbeitung, Verbreitung oder
+      Veröffentlichung, bedarf der vorherigen Zustimmung von Benjamin Stehr,
+      soweit sie nicht gesetzlich erlaubt ist. Eine Nutzung der Inhalte für Text
+      und Data Mining im Sinne des § 44b UrhG ist vorbehalten.
+    </p>
+
+    <h2>Haftung für Links</h2>
+    <p>
+      Für die Inhalte verlinkter externer Seiten sind ausschließlich deren
+      Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden
+      entsprechende Links entfernt.
+    </p>
+  </main>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.querySelector("[data-reveal-contact]");
+    const target = document.getElementById("contact-details");
+    if (!btn || !target) return;
+
+    // Einfache Verschleierung im Client (für echten Bot-Schutz durch Worker/API ersetzen)
+    const emailUser = "bexst98";
+    const emailDomain = "gmail.com";
+    const phoneParts = ["+49", " ", "157", " ", "73119983"]; // Echte Nummer eintragen
+
+    btn.addEventListener("click", () => {
+      const mail = `${emailUser}@${emailDomain}`;
+      const phone = phoneParts.join("");
+
+      const mailLink = document.createElement("a");
+      mailLink.href = `mailto:${mail}`;
+      mailLink.textContent = mail;
+
+      const phoneLink = document.createElement("a");
+      phoneLink.href = `tel:${phone.replace(/\s+/g, "")}`;
+      phoneLink.textContent = phone;
+
+      target.replaceChildren(
+        "E-Mail: ",
+        mailLink,
+        document.createElement("br"),
+        "Telefon: ",
+        phoneLink
+      );
+      target.hidden = false;
+      btn.hidden = true;
+    });
+  })();
+</script>
+
+<style>
+  .legal {
+    max-width: 70ch;
+    min-height: 80vh;
+    margin: 0 auto;
+    padding: 5rem 1.25rem 2rem;
+    line-height: 1.6;
+  }
+
+  .legal h2 {
+    margin-top: 2rem;
+    font-size: 1.1rem;
+  }
+
+  .legal a {
+    text-decoration: underline;
+  }
+
+  .reveal-btn {
+    margin-top: 0.5rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--toggle-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .contact-details {
+    margin-top: 0.5rem;
+  }
+</style>
