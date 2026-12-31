@@ -1,0 +1,217 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Photography portfolio by Benjamin Stehr." } = Astro.props;
+---
+
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("bstehr-theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch {}
+      })();
+    </script>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  </head>
+  <body>
+    <button
+      type="button"
+      id="theme-toggle"
+      class="theme-toggle"
+      aria-label="Zwischen Dark und Light Mode wechseln"
+      aria-pressed="false"
+      title="Dark / Light Mode"
+    >
+    <svg id="theme-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <defs>
+        <pattern
+          id="yy-hatch"
+          width="3.2"
+          height="3.2"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(42)"
+        >
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="3.2"
+            stroke="currentColor"
+            stroke-width="1.95"
+          />
+        </pattern>
+        <clipPath id="yy-circle-clip">
+          <circle cx="12" cy="12" r="9.6" />
+        </clipPath>
+        <clipPath id="yy-right-half">
+          <path
+            d="M 12 2.4 A 4.8 4.8 0 0 1 12 12 A 4.8 4.8 0 0 0 12 21.6 A 9.6 9.6 0 0 0 12 2.4 Z"
+          />
+        </clipPath>
+      </defs>
+
+      <g clip-path="url(#yy-circle-clip)">
+        <!-- Rechte, symmetrische Yin/Yang-Hälfte mit Schraffur -->
+        <rect x="0" y="0" width="24" height="24" fill="url(#yy-hatch)" clip-path="url(#yy-right-half)" />
+
+        <!-- Symmetrische S-Kurve -->
+        <path
+          d="M 12 2.4 A 4.8 4.8 0 0 1 12 12 A 4.8 4.8 0 0 0 12 21.6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+        />
+      </g>
+
+      <!-- Außenring -->
+      <circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.85" />
+    </svg>
+
+    </button>
+
+    <slot />
+
+    <footer class="site-footer">
+      <span>© {new Date().getFullYear()} Benjamin Stehr</span>
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById("theme-toggle");
+        const icon = document.getElementById("theme-icon");
+        if (!btn) return;
+
+        const root = document.documentElement;
+        let angle = root.getAttribute("data-theme") === "light" ? 180 : 0;
+
+        function syncVisuals(animate) {
+          const isLight = root.getAttribute("data-theme") === "light";
+          btn.setAttribute("aria-pressed", String(isLight));
+          if (icon) {
+            icon.style.transition = animate
+              ? "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)"
+              : "none";
+            icon.style.transform = `rotate(${angle}deg)`;
+          }
+        }
+
+        syncVisuals(false);
+
+        btn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+          root.setAttribute("data-theme", next);
+          angle += 180;
+          try {
+            localStorage.setItem("bstehr-theme", next);
+          } catch {}
+          syncVisuals(true);
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root,
+  :root[data-theme="dark"] {
+    --bg: #121316;
+    --surface: #1b1d22;
+    --fg: #f4f5f7;
+    --muted: #c2c8d4;
+    --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35);
+    --toggle-bg: rgba(18, 19, 22, 0.78);
+    --toggle-border: rgba(255, 255, 255, 0.24);
+  }
+
+  :root[data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #f2f3f6;
+    --fg: #121316;
+    --muted: #4b5260;
+    --shadow-float: 0 24px 60px rgba(18, 19, 22, 0.16), 0 8px 20px rgba(18, 19, 22, 0.1);
+    --toggle-bg: rgba(255, 255, 255, 0.86);
+    --toggle-border: rgba(18, 19, 22, 0.22);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .site-footer {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .site-footer a {
+    text-decoration: underline;
+  }
+
+  .theme-toggle {
+    position: fixed;
+    top: 0.9rem;
+    left: 0.9rem;
+    z-index: 60;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    color: var(--fg);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .theme-toggle:hover {
+    transform: scale(1.06);
+  }
+
+  #theme-icon {
+    display: block;
+    will-change: transform;
+  }
+</style>

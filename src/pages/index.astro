@@ -1,16 +1,316 @@
 ---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SERIES, getMediaUrl } from "../data/series";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="bstehr.com">
+  <main class="landing">
+	<header class="logo-stage" aria-label="Logo">
+	<model-viewer
+		id="logo-viewer"
+		src="/logo-header-edited.glb"
+		alt="3D Signatur Logo"
+		auto-rotate
+		auto-rotate-delay="0"
+		rotation-per-second="41deg"
+		interaction-prompt="none"
+		camera-orbit="0deg 95deg auto"
+		camera-controls
+		disable-zoom
+		environment-image="neutral"
+		shadow-intensity="1"
+		style="width: clamp(140px, 24vw, 240px); height: clamp(140px, 24vw, 240px);"
+	></model-viewer>
+	<div class="logo-fallback" id="logo-fallback" style="display: none;" aria-hidden="true">
+		<span>BST</span>
+	</div>
+	</header>
+
+	<script>
+	const viewer = document.getElementById("logo-viewer");
+	const fallback = document.getElementById("logo-fallback");
+	viewer?.addEventListener("error", () => {
+		if (viewer instanceof HTMLElement) viewer.style.display = "none";
+		if (fallback instanceof HTMLElement) fallback.style.display = "grid";
+	});
+	</script>
+
+    <section class="series-stack" aria-label="Fotografische Serien">
+      {SERIES.map((item) => {
+        const coverUrl = getMediaUrl(item.folder, item.coverFile);
+        return (
+          <div class:list={["series-row", `align-${item.align}`]}>
+            <a
+              href={`/series/${item.slug}`}
+              class="book-card"
+              data-align={item.align}
+              data-href={`/series/${item.slug}`}
+            >
+              <div class="book-stage">
+                <div class="cover-frame">
+                  <img src={coverUrl} alt={item.coverAlt} loading="eager" decoding="async" />
+                  <div class="cover-scrim" aria-hidden="true" />
+
+                  <span class="cover-year">{item.year}</span>
+
+                  <div class="cover-copy">
+                    <h2 class="cover-title">{item.title}</h2>
+                    <p class="cover-desc">{item.description}</p>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        );
+      })}
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const cards = document.querySelectorAll<HTMLAnchorElement>(".book-card");
+
+  cards.forEach((card) => {
+    card.addEventListener("click", (event) => {
+      const href = card.dataset.href;
+      if (!href || event.metaKey || event.ctrlKey || event.shiftKey) return;
+
+      event.preventDefault();
+      if (card.dataset.leaving === "true") return;
+      card.dataset.leaving = "true";
+
+      card.classList.add("is-leaving");
+
+      window.setTimeout(() => {
+        window.location.href = href;
+      }, 460);
+    });
+  });
+</script>
+
+<style>
+  .landing {
+    --banner-gap: clamp(2.5rem, 5.5vw, 4.5rem);
+    min-height: 100vh;
+    padding-bottom: 6rem;
+  }
+
+  .logo-stage {
+    min-height: 50vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.25rem;
+    perspective: 900px;
+  }
+
+  @media (min-width: 768px) {
+    .logo-stage {
+      min-height: 34vh;
+      padding: 3rem 2rem;
+    }
+  }
+
+
+  .logo-fallback {
+    width: 120px;
+    height: 120px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    place-items: center;
+    font-size: 1.25rem;
+    letter-spacing: 0.22em;
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: var(--shadow-float);
+  }
+
+  .series-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--banner-gap);
+  }
+
+  .series-row {
+    display: flex;
+    width: 100%;
+  }
+
+  .series-row.align-right {
+    justify-content: flex-end;
+    padding-left: var(--banner-gap);
+  }
+
+  .series-row.align-left {
+    justify-content: flex-start;
+    padding-right: var(--banner-gap);
+  }
+
+  .book-card {
+    display: block;
+    width: 100%;
+    max-width: 1620px;
+  }
+
+  .book-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(210px, 30vw, 390px);
+  }
+
+  .cover-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+    will-change: transform, opacity;
+    transition:
+      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cover-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    will-change: transform, filter;
+    transition:
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.4s ease;
+  }
+
+  .cover-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      90deg,
+      rgba(10, 11, 14, 0.58) 0%,
+      rgba(10, 11, 14, 0.22) 50%,
+      rgba(10, 11, 14, 0.58) 100%
+    );
+    transition: background 0.35s ease;
+  }
+
+  .cover-year {
+    position: absolute;
+    top: clamp(0.85rem, 2vw, 1.5rem);
+    right: clamp(1.25rem, 3.5vw, 2.75rem);
+    z-index: 4;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .cover-copy {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 0.65rem;
+    pointer-events: none;
+  }
+
+  .series-row.align-right .cover-copy {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .series-row.align-left .cover-copy {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .cover-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(2.1rem, 5.4vw, 4.4rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.03;
+    opacity: 0.94;
+    transform-origin: center center;
+    transform: scale(1);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+
+  .series-row.align-right .cover-title {
+    transform-origin: right center;
+  }
+
+  .series-row.align-left .cover-title {
+    transform-origin: left center;
+  }
+
+  .cover-desc {
+    margin: 0;
+    max-width: min(64ch, 88%);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: clamp(0.9rem, 1.25vw, 1.08rem);
+    line-height: 1.45;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.32s ease;
+  }
+
+  .book-card:hover .cover-frame,
+  .book-card:focus-visible .cover-frame {
+    box-shadow: 0 32px 76px rgba(0, 0, 0, 0.72), 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .book-card:hover .cover-frame img,
+  .book-card:focus-visible .cover-frame img {
+    transform: scale(1.03);
+    filter: brightness(0.68);
+  }
+
+  .book-card:hover .cover-scrim,
+  .book-card:focus-visible .cover-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 11, 14, 0.56) 0%,
+      rgba(10, 11, 14, 0.76) 100%
+    );
+  }
+
+  .book-card:hover .cover-title,
+  .book-card:focus-visible .cover-title {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+
+  .book-card:hover .cover-desc,
+  .book-card:focus-visible .cover-desc,
+  .book-card:hover .cover-year,
+  .book-card:focus-visible .cover-year {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .book-card.is-leaving {
+    pointer-events: none;
+  }
+
+  .book-card.is-leaving .cover-frame {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+
+  .book-card.is-leaving .cover-frame img {
+    transform: scale(1.08);
+    filter: brightness(0.85);
+  }
+</style>
