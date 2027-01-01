@@ -5,35 +5,26 @@ import { SERIES, getMediaUrl } from "../data/series";
 
 <BaseLayout title="bstehr.com">
   <main class="landing">
-	<header class="logo-stage" aria-label="Logo">
-	<model-viewer
-		id="logo-viewer"
-		src="/logo-header-edited.glb"
-		alt="3D Signatur Logo"
-		auto-rotate
-		auto-rotate-delay="0"
-		rotation-per-second="41deg"
-		interaction-prompt="none"
-		camera-orbit="0deg 95deg auto"
-		camera-controls
-		disable-zoom
-		environment-image="neutral"
-		shadow-intensity="1"
-		style="width: clamp(140px, 24vw, 240px); height: clamp(140px, 24vw, 240px);"
-	></model-viewer>
-	<div class="logo-fallback" id="logo-fallback" style="display: none;" aria-hidden="true">
-		<span>BST</span>
-	</div>
-	</header>
-
-	<script>
-	const viewer = document.getElementById("logo-viewer");
-	const fallback = document.getElementById("logo-fallback");
-	viewer?.addEventListener("error", () => {
-		if (viewer instanceof HTMLElement) viewer.style.display = "none";
-		if (fallback instanceof HTMLElement) fallback.style.display = "grid";
-	});
-	</script>
+    <header class="logo-stage" aria-label="Logo">
+      <model-viewer
+        id="logo-viewer"
+        src="/logo-header-edited.glb"
+        alt="3D Signatur Logo"
+        auto-rotate
+        auto-rotate-delay="0"
+        rotation-per-second="41deg"
+        interaction-prompt="none"
+        camera-orbit="0deg 95deg auto"
+        camera-controls
+        disable-zoom
+        environment-image="neutral"
+        shadow-intensity="1"
+        style="width: clamp(140px, 24vw, 240px); height: clamp(140px, 24vw, 240px);"
+      ></model-viewer>
+      <div class="logo-fallback" id="logo-fallback" style="display: none;" aria-hidden="true">
+        <span>BST</span>
+      </div>
+    </header>
 
     <section class="series-stack" aria-label="Fotografische Serien">
       {SERIES.map((item) => {
@@ -68,7 +59,27 @@ import { SERIES, getMediaUrl } from "../data/series";
 </BaseLayout>
 
 <script>
+  const viewer = document.getElementById("logo-viewer");
+  const fallback = document.getElementById("logo-fallback");
+  viewer?.addEventListener("error", () => {
+    if (viewer instanceof HTMLElement) viewer.style.display = "none";
+    if (fallback instanceof HTMLElement) fallback.style.display = "grid";
+  });
+
   const cards = document.querySelectorAll<HTMLAnchorElement>(".book-card");
+  const leaveTimers = new WeakMap<HTMLAnchorElement, number>();
+
+  function resetCards() {
+    cards.forEach((card) => {
+      const timer = leaveTimers.get(card);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        leaveTimers.delete(card);
+      }
+      card.dataset.leaving = "false";
+      card.classList.remove("is-leaving", "flip-left", "flip-right");
+    });
+  }
 
   cards.forEach((card) => {
     card.addEventListener("click", (event) => {
@@ -81,14 +92,20 @@ import { SERIES, getMediaUrl } from "../data/series";
 
       card.classList.add("is-leaving");
 
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        leaveTimers.delete(card);
         window.location.href = href;
       }, 460);
+
+      leaveTimers.set(card, timer);
     });
   });
+
+  window.addEventListener("pageshow", resetCards);
 </script>
 
 <style>
+
   .landing {
     --banner-gap: clamp(2.5rem, 5.5vw, 4.5rem);
     min-height: 100vh;
@@ -96,11 +113,16 @@ import { SERIES, getMediaUrl } from "../data/series";
   }
 
   .logo-stage {
-    min-height: 50vh;
+    min-height: 34vh;
     display: grid;
     place-items: center;
     padding: 2rem 1.25rem;
     perspective: 900px;
+  }
+
+  .logo-viewer {
+    width: clamp(110px, 22vw, 180px);
+    height: clamp(110px, 22vw, 180px);
   }
 
   @media (min-width: 768px) {
@@ -108,8 +130,12 @@ import { SERIES, getMediaUrl } from "../data/series";
       min-height: 34vh;
       padding: 3rem 2rem;
     }
-  }
 
+    .logo-viewer {
+      width: clamp(140px, 20vw, 220px);
+      height: clamp(140px, 20vw, 220px);
+    }
+  }
 
   .logo-fallback {
     width: 120px;

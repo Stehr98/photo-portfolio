@@ -309,6 +309,14 @@ const photos = series.photos.map((photo) => ({
     transform: scale(1.02);
   }
 
+    .tile:hover img {
+    transform: scale(1.02);
+  }
+
+  .tile.is-landscape {
+    grid-column: span 2;
+  }
+
   /* Lightbox ohne Rahmen, Blur über den ganzen Bildschirm */
   .lightbox {
     border: 0;
@@ -398,10 +406,6 @@ const photos = series.photos.map((photo) => ({
       --gutter: 1.25rem;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       padding: 0 clamp(2rem, 6vw, 5rem);
-    }
-
-    .tile.is-landscape {
-      grid-column: span 2;
     }
   }
 </style>
