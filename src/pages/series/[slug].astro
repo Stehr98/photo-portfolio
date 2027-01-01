@@ -78,6 +78,14 @@ const photos = series.photos.map((photo) => ({
 
 <script is:inline>
   (() => {
+    const imgs = Array.from(document.querySelectorAll(".editorial-grid img"));
+    imgs.forEach((img, index) => {
+      if (index < 6) img.decoding = "sync";
+      if (img.complete && img.decode) {
+        img.decode().catch(() => {});
+      }
+    });
+
     // 1. Querformat-Erkennung (2 Spalten auf Desktop)
     const grid = document.querySelector(".editorial-grid");
     if (grid) {

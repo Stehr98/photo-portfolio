@@ -27,19 +27,25 @@ import { SERIES, getMediaUrl } from "../data/series";
     </header>
 
     <section class="series-stack" aria-label="Fotografische Serien">
-      {SERIES.map((item) => {
-        const coverUrl = getMediaUrl(item.folder, item.coverFile);
-        return (
-          <div class:list={["series-row", `align-${item.align}`]}>
-            <a
-              href={`/series/${item.slug}`}
-              class="book-card"
-              data-align={item.align}
-              data-href={`/series/${item.slug}`}
-            >
-              <div class="book-stage">
-                <div class="cover-frame">
-                  <img src={coverUrl} alt={item.coverAlt} loading="eager" decoding="async" />
+		{SERIES.map((item, index) => {
+		const coverUrl = getMediaUrl(item.folder, item.coverFile);
+		return (
+			<div class:list={["series-row", `align-${item.align}`]}>
+			<a
+				href={`/series/${item.slug}`}
+				class="book-card"
+				data-align={item.align}
+				data-href={`/series/${item.slug}`}
+			>
+				<div class="book-stage">
+				<div class="cover-frame">
+					<img
+					src={coverUrl}
+					alt={item.coverAlt}
+					loading="eager"
+					decoding="async"
+					fetchpriority={index === 0 ? "high" : "auto"}
+					/>
                   <div class="cover-scrim" aria-hidden="true" />
 
                   <span class="cover-year">{item.year}</span>
@@ -77,11 +83,27 @@ import { SERIES, getMediaUrl } from "../data/series";
         leaveTimers.delete(card);
       }
       card.dataset.leaving = "false";
-      card.classList.remove("is-leaving", "flip-left", "flip-right");
+      card.classList.remove("is-leaving");
     });
   }
 
+  const prefetched = new Set<string>();
+
   cards.forEach((card) => {
+    const prefetch = () => {
+      const href = card.dataset.href;
+      if (!href || prefetched.has(href)) return;
+      prefetched.add(href);
+
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = href;
+      document.head.appendChild(link);
+    };
+
+    card.addEventListener("pointerenter", prefetch, { once: true });
+    card.addEventListener("focusin", prefetch, { once: true });
+
     card.addEventListener("click", (event) => {
       const href = card.dataset.href;
       if (!href || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -95,13 +117,12 @@ import { SERIES, getMediaUrl } from "../data/series";
       const timer = window.setTimeout(() => {
         leaveTimers.delete(card);
         window.location.href = href;
-      }, 460);
+      }, 250);
 
       leaveTimers.set(card, timer);
     });
   });
 
-  window.addEventListener("pageshow", resetCards);
 </script>
 
 <style>
@@ -189,11 +210,10 @@ import { SERIES, getMediaUrl } from "../data/series";
     overflow: hidden;
     background: var(--surface);
     box-shadow: var(--shadow-float);
-    will-change: transform, opacity;
     transition:
-      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .cover-frame img {
@@ -203,10 +223,15 @@ import { SERIES, getMediaUrl } from "../data/series";
     height: 100%;
     object-fit: cover;
     display: block;
-    will-change: transform, filter;
     transition:
       transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
       filter 0.4s ease;
+  }
+
+  .book-card:hover .cover-frame,
+  .book-card:focus-visible .cover-frame,
+  .book-card.is-leaving .cover-frame {
+    will-change: transform, opacity;
   }
 
   .cover-scrim {

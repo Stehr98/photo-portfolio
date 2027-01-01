@@ -23,7 +23,7 @@ export const JAPAN_SPRING_FILES = [
   "_ORC9906_be.webp",
 ] as const;
 
-export const JAPAN_SPRING_COVER_FILE = JAPAN_SPRING_FILES[0];
+export const JAPAN_SPRING_COVER_FILE = "_ORC0601_be.webp";
 
 const LANDSCAPE_FILES = new Set<string>([]);
 
