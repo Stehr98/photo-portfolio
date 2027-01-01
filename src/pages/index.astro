@@ -72,7 +72,7 @@ import { SERIES, getMediaUrl } from "../data/series";
     if (fallback instanceof HTMLElement) fallback.style.display = "grid";
   });
 
-  const cards = document.querySelectorAll<HTMLAnchorElement>(".book-card");
+    const cards = document.querySelectorAll<HTMLAnchorElement>(".book-card");
   const leaveTimers = new WeakMap<HTMLAnchorElement, number>();
 
   function resetCards() {
@@ -87,42 +87,7 @@ import { SERIES, getMediaUrl } from "../data/series";
     });
   }
 
-  const prefetched = new Set<string>();
-
-  cards.forEach((card) => {
-    const prefetch = () => {
-      const href = card.dataset.href;
-      if (!href || prefetched.has(href)) return;
-      prefetched.add(href);
-
-      const link = document.createElement("link");
-      link.rel = "prefetch";
-      link.href = href;
-      document.head.appendChild(link);
-    };
-
-    card.addEventListener("pointerenter", prefetch, { once: true });
-    card.addEventListener("focusin", prefetch, { once: true });
-
-    card.addEventListener("click", (event) => {
-      const href = card.dataset.href;
-      if (!href || event.metaKey || event.ctrlKey || event.shiftKey) return;
-
-      event.preventDefault();
-      if (card.dataset.leaving === "true") return;
-      card.dataset.leaving = "true";
-
-      card.classList.add("is-leaving");
-
-      const timer = window.setTimeout(() => {
-        leaveTimers.delete(card);
-        window.location.href = href;
-      }, 250);
-
-      leaveTimers.set(card, timer);
-    });
-  });
-
+  window.addEventListener("pageshow", resetCards);
 </script>
 
 <style>
@@ -226,12 +191,6 @@ import { SERIES, getMediaUrl } from "../data/series";
     transition:
       transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
       filter 0.4s ease;
-  }
-
-  .book-card:hover .cover-frame,
-  .book-card:focus-visible .cover-frame,
-  .book-card.is-leaving .cover-frame {
-    will-change: transform, opacity;
   }
 
   .cover-scrim {
