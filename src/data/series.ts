@@ -8,6 +8,11 @@ import {
   SINGAPORE_CNY_COVER_FILE,
   SINGAPORE_CNY_PHOTOS,
 } from "./SingaporeCNY";
+import {
+  JAPAN_SPRING_FOLDER,
+  JAPAN_SPRING_COVER_FILE,
+  JAPAN_SPRING_PHOTOS,
+} from "./japanSpring";
 
 export const MEDIA_BASE = "https://media.bstehr.com";
 
@@ -64,5 +69,18 @@ export const SERIES: PhotoSeries[] = [
     coverFile: SINGAPORE_CNY_COVER_FILE,
     coverAlt: "Singapore @ CNY Cover",
     photos: SINGAPORE_CNY_PHOTOS,
+  },
+  {
+    slug: "japan-at-spring",
+    title: "Japan @ Spring",
+    year: "2024",
+    dateLabel: "2024 · Japan",
+    description:
+      "Frühlingslicht, Kirschblüten und ruhige Momente zwischen Städten und Schienen.",
+    align: "right",
+    folder: JAPAN_SPRING_FOLDER,
+    coverFile: JAPAN_SPRING_COVER_FILE,
+    coverAlt: "Japan @ Spring Cover",
+    photos: JAPAN_SPRING_PHOTOS,
   },
 ];
